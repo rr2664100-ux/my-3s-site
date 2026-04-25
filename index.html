@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Ram Tech Solutions — We build Websites, Android Apps, and 3D Digital Experiences. Premium web development, AI tools, and digital solutions.">
+    <title>Ram Tech Solutions | AirBot Web Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#060612',
+                        secondary: '#0c0c1d',
+                        card: '#111128',
+                        accent: '#00e5ff',
+                        accent2: '#00ff9d',
+                        warn: '#ff6b35',
+                        muted: '#7b7b9e',
+                        border: '#1a1a3e',
+                    },
+                    fontFamily: {
+                        display: ['Space Grotesk', 'sans-serif'],
+                        body: ['DM Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --bg:#060612;--bg2:#0c0c1d;--card:#111128;
+            --accent:#00e5ff;--accent2:#00ff9d;--warn:#ff6b35;
+            --text:#f0f0f5;--muted:#7b7b9e;--border:#1a1a3e;
+        }
+        *{margin:0;padding:0;box-sizing:border-box}
+        html{scroll-behavior:smooth}
+        body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;overflow-x:hidden}
+        ::-webkit-scrollbar{width:5px}
+        ::-webkit-scrollbar-track{background:var(--bg)}
+        ::-webkit-scrollbar-thumb{background:var(--accent);border-radius:3px}
+
+        /* Loader */
+        #loader{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;transition:opacity .6s,visibility .6s}
+        #loader.hidden{opacity:0;visibility:hidden;pointer-events:none}
+        .loader-ring{width:56px;height:56px;border:3px solid transparent;border-top-color:var(--accent);border-right-color:var(--accent2);border-radius:50%;animation:spin 1s linear infinite}
+        @keyframes spin{to{transform:rotate(360deg)}}
+
+        /* Cursor glow */
+        .cursor-glow{position:fixed;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(0,229,255,.05) 0%,transparent 70%);pointer-events:none;z-index:1;transform:translate(-50%,-50%);will-change:left,top}
+        @media(max-width:768px){.cursor-glow{display:none}}
+
+        /* Hero canvas */
+        #hero-canvas{position:absolute;inset:0;z-index:0}
+
+        /* Gradient text */
+        .glow-text{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+        /* Glass */
+        .glass{background:rgba(17,17,40,.55);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(26,26,62,.5)}
+
+        /* Floating */
+        @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-18px)}}
+        @keyframes floatR{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-14px) rotate(4deg)}}
+        .float{animation:float 6s ease-in-out infinite}
+        .float-r{animation:floatR 8s ease-in-out infinite}
+        .float-slow{animation:float 10s ease-in-out infinite}
+
+        /* Pulse glow */
+        @keyframes pulseGlow{0%,100%{box-shadow:0 0 20px rgba(0,229,255,.15)}50%{box-shadow:0 0 40px rgba(0,229,255,.35)}}
+        .pulse-glow{animation:pulseGlow 3s ease-in-out infinite}
+
+        /* Reveal animations */
+        .reveal{opacity:0;transform:translateY(40px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
+        .reveal-left{opacity:0;transform:translateX(-50px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
+        .reveal-right{opacity:0;transform:translateX(50px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
+        .reveal-scale{opacity:0;transform:scale(.85);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
+        .reveal.active,.reveal-left.active,.reveal-right.active,.reveal-scale.active{opacity:1;transform:translate(0) scale(1)}
+
+        /* 3D tilt card */
+        .tilt-card{transform-style:preserve-3d;transition:transform .15s ease-out,box-shadow .3s ease}
+        .tilt-card .card-inner{transform:translateZ(0);transition:transform .15s ease-out}
+        .tilt-card:hover{box-shadow:0 20px 60px rgba(0,229,255,.08)}
+
+        /* Service card glow border */
+        .service-card{position:relative;overflow:hidden;border-radius:20px;background:var(--card)}
+        .service-card::before{content:'';position:absolute;inset:0;border-radius:20px;padding:1.5px;background:linear-gradient(135deg,transparent 30%,var(--accent) 50%,transparent 70%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .5s}
+        .service-card:hover::before{opacity:1}
+
+        /* Portfolio */
+        .portfolio-card{position:relative;overflow:hidden;border-radius:16px;cursor:pointer}
+        .portfolio-card img{transition:transform .6s cubic-bezier(.22,1,.36,1)}
+        .portfolio-card:hover img{transform:scale(1.08)}
+        .portfolio-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(6,6,18,.95) 0%,rgba(6,6,18,.2) 50%,transparent 100%);opacity:0;transition:opacity .4s;display:flex;flex-direction:column;justify-content:flex-end;padding:24px}
+        .portfolio-card:hover .portfolio-overlay{opacity:1}
+
+        /* Pricing popular */
+        .pricing-popular{position:relative;border:2px solid var(--accent);border-radius:20px;overflow:visible}
+        .pricing-popular::after{content:'';position:absolute;inset:-4px;border-radius:22px;background:linear-gradient(135deg,var(--accent),var(--accent2));z-index:-1;filter:blur(20px);opacity:.25;pointer-events:none}
+
+        /* Testimonial */
+        .testimonial-card{position:relative}
+        .quote-mark{position:absolute;top:-10px;left:20px;font-size:80px;line-height:1;color:var(--accent);opacity:.1;font-family:Georgia,serif;pointer-events:none}
+
+        /* Nav link */
+        .nav-link{position:relative;transition:color .3s}
+        .nav-link::after{content:'';position:absolute;bottom:-4px;left:50%;width:0;height:2px;background:var(--accent);transition:width .3s,left .3s;border-radius:1px}
+        .nav-link:hover::after,.nav-link.active::after{width:100%;left:0}
+        .nav-link:hover{color:var(--accent)}
+
+        /* Buttons */
+        .btn-primary{background:linear-gradient(135deg,var(--accent),#00b8d4);color:#060612;font-weight:600;padding:15px 34px;border-radius:14px;border:none;cursor:pointer;transition:all .3s;position:relative;overflow:hidden;font-family:'Space Grotesk',sans-serif;font-size:15px;display:inline-flex;align-items:center;gap:8px}
+        .btn-primary::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--accent2),var(--accent));opacity:0;transition:opacity .3s}
+        .btn-primary:hover::before{opacity:1}
+        .btn-primary:hover{transform:translateY(-3px);box-shadow:0 12px 35px rgba(0,229,255,.3)}
+        .btn-primary span{position:relative;z-index:1}
+        .btn-outline{border:2px solid var(--accent);color:var(--accent);font-weight:600;padding:13px 32px;border-radius:14px;background:transparent;cursor:pointer;transition:all .3s;font-family:'Space Grotesk',sans-serif;font-size:15px;display:inline-flex;align-items:center;gap:8px}
+        .btn-outline:hover{background:rgba(0,229,255,.08);transform:translateY(-3px);box-shadow:0 12px 35px rgba(0,229,255,.12)}
+
+        /* Form */
+        .form-input{background:rgba(17,17,40,.8);border:1px solid var(--border);border-radius:14px;padding:14px 18px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;transition:all .3s;width:100%;outline:none}
+        .form-input:focus{border-color:var(--accent);box-shadow:0 0 25px rgba(0,229,255,.08)}
+        .form-input::placeholder{color:var(--muted)}
+
+        /* Mobile menu */
+        .mobile-menu{transform:translateX(100%);transition:transform .4s cubic-bezier(.22,1,.36,1)}
+        .mobile-menu.open{transform:translateX(0)}
+
+        /* Toast */
+        .toast{position:fixed;bottom:30px;right:30px;z-index:10000;padding:16px 24px;border-radius:14px;font-weight:500;transform:translateY(100px);opacity:0;transition:all .4s cubic-bezier(.22,1,.36,1);font-family:'DM Sans',sans-serif}
+        .toast.show{transform:translateY(0);opacity:1}
+        .toast-success{background:rgba(0,255,157,.12);border:1px solid rgba(0,255,157,.25);color:var(--accent2)}
+        .toast-error{background:rgba(255,77,77,.12);border:1px solid rgba(255,77,77,.25);color:#ff4d4d}
+
+        /* WhatsApp */
+        .whatsapp-btn{position:fixed;bottom:30px;left:30px;z-index:999;width:60px;height:60px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;cursor:pointer;transition:all .3s;box-shadow:0 4px 25px rgba(37,211,102,.4);text-decoration:none;border:none}
+        .whatsapp-btn:hover{transform:scale(1.12);box-shadow:0 8px 35px rgba(37,211,102,.55)}
+
+        /* Back to top */
+        .back-top{position:fixed;bottom:100px;left:30px;z-index:999;width:44px;height:44px;border-radius:12px;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:16px;cursor:pointer;transition:all .3s;opacity:0;visibility:hidden;transform:translateY(20px)}
+        .back-top.visible{opacity:1;visibility:visible;transform:translateY(0)}
+        .back-top:hover{background:rgba(0,229,255,.1);border-color:var(--accent)}
+
+        /* Section divider */
+        .divider{height:1px;background:linear-gradient(to right,transparent,var(--border),transparent);max-width:900px;margin:0 auto}
+
+        /* Team hover */
+        .team-card .team-img{transition:transform .5s cubic-bezier(.22,1,.36,1)}
+        .team-card:hover .team-img{transform:scale(1.06)}
+        .team-social{opacity:0;transform:translateY(10px);transition:all .4s}
+        .team-card:hover .team-social{opacity:1;transform:translateY(0)}
+
+        /* Counter */
+        .counter{font-variant-numeric:tabular-nums}
+
+        /* Grid pattern */
+        .grid-bg{background-image:linear-gradient(rgba(26,26,62,.25) 1px,transparent 1px),linear-gradient(90deg,rgba(26,26,62,.25) 1px,transparent 1px);background-size:50px 50px}
+
+        /* Noise overlay */
+        body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.025;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+        /* Typing cursor */
+        .typing-cursor{display:inline-block;width:3px;height:1em;background:var(--accent);margin-left:4px;animation:blink .8s infinite;vertical-align:text-bottom}
+        @keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+        /* Scroll indicator */
+        @keyframes scrollBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+        .scroll-indicator{animation:scrollBounce 2s ease-in-out infinite}
+
+        /* Reduced motion */
+        @media(prefers-reduced-motion:reduce){
+            *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+            .reveal,.reveal-left,.reveal-right,.reveal-scale{opacity:1;transform:none}
+        }
+    </style>
+</head>
+<body>
+    <!-- Loader -->
+    <div id="loader">
+        <div class="loader-ring"></div>
+        <p class="font-display text-sm text-muted tracking-widest uppercase">Loading Experience</p>
+    </div>
+
+    <!-- Cursor Glow -->
+    <div class="cursor-glow" id="cursorGlow"></div>
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-500">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <!-- Logo -->
+            <a href="#hero" class="flex items-center gap-3 z-10">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-accent to-accent2 flex items-center justify-center">
+                    <span class="font-display font-bold text-primary text-lg">R</span>
+                </div>
+                <div>
+                    <span class="font-display font-bold text-lg leading-none text-white">Ram Tech</span>
+                    <span class="block text-[10px] text-muted tracking-[.2em] uppercase">Solutions</span>
+                </div>
+            </a>
+            <!-- Desktop Nav -->
+            <div class="hidden lg:flex items-center gap-8">
+                <a href="#about" class="nav-link text-sm font-medium text-muted">About</a>
+                <a href="#services" class="nav-link text-sm font-medium text-muted">Services</a>
+                <a href="#portfolio" class="nav-link text-sm font-medium text-muted">Portfolio</a>
+                <a href="#pricing" class="nav-link text-sm font-medium text-muted">Pricing</a>
+                <a href="#testimonials" class="nav-link text-sm font-medium text-muted">Reviews</a>
+                <a href="#team" class="nav-link text-sm font-medium text-muted">Team</a>
+                <a href="#contact" class="btn-primary text-sm py-2.5 px-6"><span>Get in Touch</span></a>
+            </div>
+            <!-- Hamburger -->
+            <button id="menuBtn" class="lg:hidden z-10 w-10 h-10 flex flex-col items-center justify-center gap-1.5" aria-label="Toggle menu">
+                <span class="block w-6 h-0.5 bg-white transition-all duration-300" id="bar1"></span>
+                <span class="block w-6 h-0.5 bg-white transition-all duration-300" id="bar2"></span>
+                <span class="block w-4 h-0.5 bg-white transition-all duration-300 ml-auto" id="bar3"></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu fixed inset-0 z-40 bg-primary/95 backdrop-blur-xl flex flex-col items-center justify-center gap-8" id="mobileMenu">
+        <a href="#about" class="mobile-link text-2xl font-display font-semibold text-white hover:text-accent transition-colors">About</a>
+        <a href="#services" class="mobile-link text-2xl font-display font-semibold text-white hover:text-accent transition-colors">Services</a>
+        <a href="#portfolio" class="mobile-link text-2xl font-display font-semibold text-white hover:text-accent transition-colors">Portfolio</a>
+        <a href="#pricing" class="mobile-link text-2xl font-display font-semibold text-white hover:text-accent transition-colors">Pricing</a>
+        <a href="#testimonials" class="mobile-link text-2xl font-display font-semibold text-white hover:text-accent transition-colors">Reviews</a>
+        <a href="#team" class="mobile-link text-2xl font-display font-semibold text-white hover:text-accent transition-colors">Team</a>
+        <a href="#contact" class="mobile-link btn-primary mt-4"><span>Contact Us</span></a>
+    </div>
+
+    <!-- Hero Section -->
+    <section id="hero" class="relative min-h-screen flex items-center overflow-hidden">
+        <canvas id="hero-canvas"></canvas>
+        <!-- Gradient overlays -->
+        <div class="absolute inset-0 z-[1] bg-gradient-to-r from-primary via-primary/80 to-transparent"></div>
+        <div class="absolute bottom-0 left-0 right-0 h-40 z-[1] bg-gradient-to-t from-primary to-transparent"></div>
+        <!-- Content -->
+        <div class="relative z-[2] max-w-7xl mx-auto px-6 w-full pt-28 pb-20">
+            <div class="max-w-2xl">
+                <div class="inline-flex items-center gap-2 glass rounded-full px-5 py-2 mb-8 reveal" style="transition-delay:.1s">
+                    <span class="w-2 h-2 rounded-full bg-accent2 animate-pulse"></span>
+                    <span class="text-xs font-medium text-muted tracking-wide">AirBot Web Studio — Est. 2020</span>
+                </div>
+                <h1 class="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-[1.1] mb-6 reveal" style="transition-delay:.2s">
+                    We Build Digital<br>
+                    <span class="glow-text">Experiences</span> That<br>
+                    Matter
+                </h1>
+                <p class="text-lg md:text-xl text-muted mb-4 leading-relaxed reveal" style="transition-delay:.35s">
+                    Websites, Android Apps, and 3D Digital Experiences — crafted with cutting-edge technology to accelerate your business.
+                </p>
+                <p class="text-base text-accent mb-10 reveal" style="transition-delay:.4s">
+                    <span id="typingText"></span><span class="typing-cursor"></span>
+                </p>
+                <div class="flex flex-wrap gap-4 reveal" style="transition-delay:.5s">
+                    <a href="#contact" class="btn-primary text-base"><span>Start Your Project</span> <i class="fa-solid fa-arrow-right text-sm"></i></a>
+                    <a href="#portfolio" class="btn-outline text-base"><i class="fa-solid fa-play text-xs"></i> View Our Work</a>
+                </div>
+                <!-- Quick stats -->
+                <div class="flex flex-wrap gap-8 mt-14 reveal" style="transition-delay:.65s">
+                    <div>
+                        <div class="font-display text-3xl font-bold text-white counter" data-target="150">0</div>
+                        <div class="text-xs text-muted mt-1">Projects Delivered</div>
+                    </div>
+                    <div>
+                        <div class="font-display text-3xl font-bold text-white counter" data-target="98">0</div>
+                        <div class="text-xs text-muted mt-1">Happy Clients</div>
+                    </div>
+                    <div>
+                        <div class="font-display text-3xl font-bold text-white counter" data-target="5">0</div>
+                        <div class="text-xs text-muted mt-1">Years Experience</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Scroll indicator -->
+        <div class="absolute bottom-8 left-1/2 -translate-x-1/2 z-[2] scroll-indicator">
+            <div class="w-6 h-10 rounded-full border-2 border-muted/40 flex items-start justify-center p-2">
+                <div class="w-1 h-2.5 rounded-full bg-accent"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="relative py-24 md:py-32 grid-bg">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <!-- Left: Text -->
+                <div>
+                    <span class="text-accent text-sm font-semibold tracking-widest uppercase reveal">Who We Are</span>
+                    <h2 class="font-display text-3xl md:text-4xl lg:text-5xl font-bold mt-3 mb-6 leading-tight reveal" style="transition-delay:.1s">
+                        Transforming Ideas Into <span class="glow-text">Digital Reality</span>
+                    </h2>
+                    <p class="text-muted text-lg leading-relaxed mb-6 reveal" style="transition-delay:.2s">
+                        Ram Tech Solutions, operating under the creative banner of AirBot Web Studio, is a full-service digital agency specializing in web development, mobile applications, 3D modeling, and AI-powered solutions. We partner with businesses of all sizes to deliver technology that drives real results.
+                    </p>
+                    <p class="text-muted leading-relaxed mb-8 reveal" style="transition-delay:.3s">
+                        Founded in 2020, our team combines deep technical expertise with creative vision. From startups building their first MVP to enterprises scaling their digital infrastructure, we bring the same level of dedication, precision, and innovation to every project.
+                    </p>
+                    <div class="flex flex-wrap gap-4 reveal" style="transition-delay:.4s">
+                        <a href="#services" class="btn-primary"><span>Explore Services</span></a>
+                        <a href="#team" class="btn-outline"><i class="fa-solid fa-users text-sm"></i> Meet the Team</a>
+                    </div>
+                </div>
+                <!-- Right: Stats Grid -->
+                <div class="grid grid-cols-2 gap-5 reveal-right">
+                    <div class="glass rounded-2xl p-6 text-center hover:border-accent/30 transition-colors">
+                        <div class="w-14 h-14 mx-auto mb-4 rounded-xl bg-accent/10 flex items-center justify-center">
+                            <i class="fa-solid fa-code text-accent text-xl"></i>
+                        </div>
+                        <div class="font-display text-3xl font-bold text-white counter" data-target="150">0</div>
+                        <div class="text-sm text-muted mt-1">Projects Completed</div>
+                    </div>
+                    <div class="glass rounded-2xl p-6 text-center hover:border-accent2/30 transition-colors">
+                        <div class="w-14 h-14 mx-auto mb-4 rounded-xl bg-accent2/10 flex items-center justify-center">
+                            <i class="fa-solid fa-face-smile text-accent2 text-xl"></i>
+                        </div>
+                        <div class="font-display text-3xl font-bold text-white counter" data-target="98">0</div>
+                        <div class="text-sm text-muted mt-1">Satisfied Clients</div>
+                    </div>
+                    <div class="glass rounded-2xl p-6 text-center hover:border-accent/30 transition-colors">
+                        <div class="w-14 h-14 mx-auto mb-4 rounded-xl bg-accent/10 flex items-center justify-center">
+                            <i class="fa-solid fa-award text-accent text-xl"></i>
+                        </div>
+                        <div class="font-display text-3xl font-bold text-white counter" data-target="12">0</div>
+                        <div class="text-sm text-muted mt-1">Awards Won</div>
+                    </div>
+                    <div class="glass rounded-2xl p-6 text-center hover:border-accent2/30 transition-colors">
+                        <div class="w-14 h-14 mx-auto mb-4 rounded-xl bg-accent2/10 flex items-center justify-center">
+                            <i class="fa-solid fa-globe text-accent2 text-xl"></i>
+                        </div>
+                        <div class="font-display text-3xl font-bold text-white counter" data-target="8">0</div>
+                        <div class="text-sm text-muted mt-1">Countries Served</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Floating accents -->
+        <div class="absolute top-20 right-10 w-3 h-3 rounded-full bg-accent/30 float hidden lg:block"></div>
+        <div class="absolute bottom-32 left-16 w-2 h-2 rounded-full bg-accent2/40 float-r hidden lg:block"></div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- Services Section -->
+    <section id="services" class="relative py-24 md:py-32 overflow-hidden">
+        <!-- Background glow -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-accent/[.02] blur-[120px] pointer-events-none"></div>
+        <div class="max-w-7xl mx-auto px-6 relative">
+            <div class="text-center mb-16">
+                <span class="text-accent text-sm font-semibold tracking-widest uppercase reveal">What We Offer</span>
+                <h2 class="font-display text-3xl md:text-4xl lg:text-5xl font-bold mt-3 mb-5 reveal" style="transition-delay:.1s">
+                    Services Built for <span class="glow-text">Growth</span>
+                </h2>
+                <p class="text-muted text-lg max-w-2xl mx-auto reveal" style="transition-delay:.2s">
+                    From concept to deployment, we deliver end-to-end digital solutions that transform your business operations and customer experience.
+                </p>
+            </div>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6" id="serviceCards">
+                <!-- Card 1 -->
+                <div class="service-card tilt-card p-8 reveal-scale" style="transition-delay:.1s" data-tilt>
+                    <div class="card-inner">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-accent/20 to-accent/5 flex items-center justify-center mb-6">
+                            <i class="fa-solid fa-code text-accent text-xl"></i>
+                        </div>
+                        <h3 class="font-display text-xl font-semibold mb-3 text-white">Web Development</h3>
+                        <p class="text-muted text-sm leading-relaxed mb-6">Custom websites, progressive web apps, e-commerce platforms, and CMS solutions built with modern frameworks for speed and scalability.</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="text-xs px-3 py-1 rounded-full bg-accent/10 text-accent">React</span>
+                            <span class="text-xs px-3 py-1 rounded-full bg-accent/10 text-accent">Next.js</span>
+                            <span class="text-xs px-3 py-1 rounded-full bg-accent/10 text-accent">Node.js</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Card 2 -->
+                <div class="service-card tilt-card p-8 reveal-scale" style="transition-delay:.2s" data-tilt>
+                    <div class="card-inner">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-accent2/20 to-accent2/5 flex items-center justify-center mb-6">
+                            <i class="fa-solid fa-mobile-screen-button text-accent2 text-xl"></i>
+                        </div>
+                        <h3 class="font-display text-xl font-semibold mb-3 text-white">App Development</h3>
+                        <p class="text-muted text-sm leading-relaxed mb-6">Native and cross-platform Android applications with intuitive UX, offline capability, and seamless backend integration.</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="text-xs px-3 py-1 rounded-full bg-accent2/10 text-accent2">Kotlin</span>
+                            <span class="text-xs px-3 py-1 rounded-full bg-accent2/10 text-accent2">Flutter</span>
+                            <span class="text-xs px-3 py-1 rounded-full bg-accent2/10 text-accent2">React Native</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Card 3 -->
+                <div class="service-card tilt-card p-8 reveal-scale" style="transition-delay:.3s" data-tilt>
+                    <div class="card-inner">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-warn/20 to-warn/5 flex items-center justify-center mb-6">
+                            <i class="fa-solid fa-cube text-warn text-xl"></i>
+                        </div>
+                        <h3 class="font-display text-xl font-semibold mb-3 text-white">3D Modeling</h3>
+                        <p class="text-muted text-sm leading-relaxed mb-6">Photorealistic 3D renders, product visualizations, architectural walkthroughs, and interactive 3D web experiences using WebGL.</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="text-xs px-3 py-1 rounded-full bg-warn/10 text-warn">Blender</span>
+                            <span class="text-xs px-3 py-1 rounded-full bg-warn/10 text-warn">Three.js</span>
+                            <span class="text-xs px-3 py-1 rounded-full bg-warn/10 text-warn">WebGL</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Card 4 -->
+                <div class="service-card tilt-card p-8 reveal-scale" style="transition-delay:.4s" data-tilt>
+                    <div class="card-inner">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#a855f7]/20 to-[#a855f7]/5 flex items-center justify-center mb-6">
+                            <i class="fa-solid fa-robot text-[#a855f7] text-xl"></i>
+                        </div>
+                        <h3 class="font-display text-xl font-semibold mb-3 text-white">AI Solutions</h3>
+                        <p class="text-muted text-sm leading-relaxed mb-6">Intelligent chatbots, recommendation engines, document processing, and custom ML models integrated into your existing workflows.</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="text-xs px-3 py-1 rounded-full bg-[#a855f7]/10 text-[#a855f7]">Python</span>
+                            <span class="text-xs px-3 py-1 rounded-full bg-[#a855f7]/10 text-[#a855f7]">TensorFlow</span>
+                            <span class="text-xs px-3 py-1 rounded-full bg-[#a855f7]/10 text-[#a855f7]">OpenAI</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Card 5 -->
+                <div class="service-card tilt-card p-8 reveal-scale" style="transition-delay:.5s" data-tilt>
+                    <div class="card-inner">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#ec4899]/20 to-[#ec4899]/5 flex items-center justify-center mb-6">
+                            <i class="fa-solid fa-pen-ruler text-[#ec4899] text-xl"></i>
+                        </div>
+                        <h3 class="font-display text-xl font-semibold mb-3 text-white">UI/UX Design</h3>
+                        <p class="text-muted text-sm leading-relaxed mb-6">User research, wireframing, prototyping, and pixel-perfect interface design that balances aesthetics with usability and conversion.</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="text-xs px-3 py-1 rounded-full bg-[#ec4899]/10 text-[#ec4899]">Figma</span>
+                            <span class="text-xs px-3 py-1 rounded-full bg-[#ec4899]/10 text-[#ec4899]">Prototyping</span>
+                            <span class="text-xs px-3 py-1 rounded-full bg-[#ec4899]/10 text-[#ec4899]">Design Systems</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Card 6 -->
+                <div class="service-card tilt-card p-8 reveal-scale" style="transition-delay:.6s" data-tilt>
+                    <div class="card-inner">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#f59e0b]/20 to-[#f59e0b]/5 flex items-center justify-center mb-6">
+                            <i class="fa-solid fa-chart-line text-[#f59e0b] text-xl"></i>
+                        </div>
+                        <h3 class="font-display text-xl font-semibold mb-3 text-white">Digital Marketing</h3>
+                        <p class="text-muted text-sm leading-relaxed mb-6">SEO optimization, content strategy, social media management, and performance marketing to maximize your digital reach and ROI.</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="text-xs px-3 py-1 rounded-full bg-[#f59e0b]/10 text-[#f59e0b]">SEO</span>
+                            <span class="text-xs px-3 py-1 rounded-full bg-[#f59e0b]/10 text-[#f59e0b]">Analytics</span>
+                            <span class="text-xs px-3 py-1 rounded-full bg-[#f59e0b]/10 text-[#f59e0b]">Ads</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- Portfolio Section -->
+    <section id="portfolio" class="relative py-24 md:py-32">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <span class="text-accent text-sm font-semibold tracking-widest uppercase reveal">Our Work</span>
+                <h2 class="font-display text-3xl md:text-4xl lg:text-5xl font-bold mt-3 mb-5 reveal" style="transition-delay:.1s">
+                    Featured <span class="glow-text">Projects</span>
+                </h2>
+                <p class="text-muted text-lg max-w-2xl mx-auto reveal" style="transition-delay:.2s">
+                    A selection of recent projects showcasing our range of capabilities across industries and technologies.
+                </p>
+            </div>
+            <!-- Filter tabs -->
+            <div class="flex flex-wrap justify-center gap-3 mb-12 reveal" style="transition-delay:.25s">
+                <button class="filter-btn active text-sm px-5 py-2 rounded-full border border-border transition-all" data-filter="all">All Projects</button>
+                <button class="filter-btn text-sm px-5 py-2 rounded-full border border-border text-muted transition-all" data-filter="web">Web</button>
+                <button class="filter-btn text-sm px-5 py-2 rounded-full border border-border text-muted transition-all" data-filter="app">App</button>
+                <button class="filter-btn text-sm px-5 py-2 rounded-full border border-border text-muted transition-all" data-filter="3d">3D</button>
+                <button class="filter-btn text-sm px-5 py-2 rounded-full border border-border text-muted transition-all" data-filter="ai">AI</button>
+            </div>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6" id="portfolioGrid">
+                <div class="portfolio-card reveal-scale" style="transition-delay:.1s" data-category="web">
+                    <img src="https://picsum.photos/seed/ramweb1/600/400.jpg" alt="E-Commerce Platform" class="w-full h-64 object-cover" loading="lazy">
+                    <div class="portfolio-overlay">
+                        <span class="text-xs text-accent font-semibold uppercase tracking-wider mb-2">Web Development</span>
+                        <h3 class="font-display text-lg font-semibold text-white">ShopEdge E-Commerce</h3>
+                        <p class="text-sm text-muted mt-1">Full-stack marketplace with real-time inventory, payment integration, and admin dashboard.</p>
+                    </div>
+                </div>
+                <div class="portfolio-card reveal-scale" style="transition-delay:.2s" data-category="app">
+                    <img src="https://picsum.photos/seed/ramapp2/600/400.jpg" alt="Fitness App" class="w-full h-64 object-cover" loading="lazy">
+                    <div class="portfolio-overlay">
+                        <span class="text-xs text-accent2 font-semibold uppercase tracking-wider mb-2">App Development</span>
+                        <h3 class="font-display text-lg font-semibold text-white">FitTrack Pro</h3>
+                        <p class="text-sm text-muted mt-1">Android fitness app with AI-powered workout plans, progress tracking, and social features.</p>
+                    </div>
+                </div>
+                <div class="portfolio-card reveal-scale" style="transition-delay:.3s" data-category="3d">
+                    <img src="https://picsum.photos/seed/ram3d3/600/400.jpg" alt="3D Product Viewer" class="w-full h-64 object-cover" loading="lazy">
+                    <div class="portfolio-overlay">
+                        <span class="text-xs text-warn font-semibold uppercase tracking-wider mb-2">3D Modeling</span>
+                        <h3 class="font-display text-lg font-semibold text-white">LuxHome 3D Configurator</h3>
+                        <p class="text-sm text-muted mt-1">Interactive 3D furniture configurator allowing customers to customize and preview products.</p>
+                    </div>
+                </div>
+                <div class="portfolio-card reveal-scale" style="transition-delay:.4s" data-category="ai">
+                    <img src="https://picsum.photos/seed/ramai4/600/400.jpg" alt="AI Chatbot" class="w-full h-64 object-cover" loading="lazy">
+                    <div class="portfolio-overlay">
+                        <span class="text-xs text-[#a855f7] font-semibold uppercase tracking-wider mb-2">AI Solutions</span>
+                        <h3 class="font-display text-lg font-semibold text-white">MedAssist AI Chatbot</h3>
+                        <p class="text-sm text-muted mt-1">Healthcare chatbot handling appointment scheduling, symptom triage, and patient follow-ups.</p>
+                    </div>
+                </div>
+                <div class="portfolio-card reveal-scale" style="transition-delay:.5s" data-category="web">
+                    <img src="https://picsum.photos/seed/ramweb5/600/400.jpg" alt="SaaS Dashboard" class="w-full h-64 object-cover" loading="lazy">
+                    <div class="portfolio-overlay">
+                        <span class="text-xs text-accent font-semibold uppercase tracking-wider mb-2">Web Development</span>
+                        <h3 class="font-display text-lg font-semibold text-white">CloudMetrics SaaS</h3>
+                        <p class="text-sm text-muted mt-1">Analytics dashboard with real-time data visualization, custom reports, and team collaboration.</p>
+                    </div>
+                </div>
+                <div class="portfolio-card reveal-scale" style="transition-delay:.6s" data-category="3d">
+                    <img src="https://picsum.photos/seed/ram3d6/600/400.jpg" alt="3D Architecture" class="w-full h-64 object-cover" loading="lazy">
+                    <div class="portfolio-overlay">
+                        <span class="text-xs text-warn font-semibold uppercase tracking-wider mb-2">3D Modeling</span>
+                        <h3 class="font-display text-lg font-semibold text-white">VistaArch Walkthrough</h3>
+                        <p class="text-sm text-muted mt-1">Architectural visualization with photorealistic rendering and interactive virtual tours.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- Pricing Section -->
+    <section id="pricing" class="relative py-24 md:py-32 overflow-hidden">
+        <div class="absolute top-0 right-0 w-[500px] h-[500px] rounded-full bg-accent2/[.015] blur-[100px] pointer-events-none"></div>
+        <div class="max-w-7xl mx-auto px-6 relative">
+            <div class="text-center mb-16">
+                <span class="text-accent text-sm font-semibold tracking-widest uppercase reveal">Pricing</span>
+                <h2 class="font-display text-3xl md:text-4xl lg:text-5xl font-bold mt-3 mb-5 reveal" style="transition-delay:.1s">
+                    Transparent <span class="glow-text">Packages</span>
+                </h2>
+                <p class="text-muted text-lg max-w-2xl mx-auto reveal" style="transition-delay:.2s">
+                    Flexible plans designed to match your project scope and budget. Every package includes dedicated support and post-launch maintenance.
+                </p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+                <!-- Starter -->
+                <div class="glass rounded-[20px] p-8 flex flex-col reveal-scale" style="transition-delay:.1s">
+                    <div class="mb-6">
+                        <h3 class="font-display text-lg font-semibold text-white">Starter</h3>
+                        <p class="text-sm text-muted mt-1">Perfect for small businesses</p>
+                    </div>
+                    <div class="mb-6">
+                        <span class="font-display text-4xl font-bold text-white">$999</span>
+                        <span class="text-muted text-sm"> / project</span>
+                    </div>
+                    <ul class="space-y-3 mb-8 flex-1">
+                        <li class="flex items-center gap-3 text-sm text-muted"><i class="fa-solid fa-check text-accent2 text-xs"></i> Responsive website (5 pages)</li>
+                        <li class="flex items-center gap-3 text-sm text-muted"><i class="fa-solid fa-check text-accent2 text-xs"></i> Basic SEO setup</li>
+                        <li class="flex items-center gap-3 text-sm text-muted"><i class="fa-solid fa-check text-accent2 text-xs"></i> Contact form integration</li>
+                        <li class="flex items-center gap-3 text-sm text-muted"><i class="fa-solid fa-check text-accent2 text-xs"></i> Mobile-friendly design</li>
+                        <li class="flex items-center gap-3 text-sm text-muted"><i class="fa-solid fa-check text-accent2 text-xs"></i> 30 days support</li>
+                        <li class="flex items-center gap-3 text-sm text-muted/40"><i class="fa-solid fa-xmark text-xs"></i> Custom animations</li>
+                        <li class="flex items-center gap-3 text-sm text-muted/40"><i class="fa-solid fa-xmark text-xs"></i> CMS integration</li>
+                    </ul>
+                    <a href="#contact" class="btn-outline text-center w-full justify-center">Get Started</a>
+                </div>
+                <!-- Professional (Popular) -->
+                <div class="pricing-popular rounded-[20px] p-8 flex flex-col reveal-scale" style="transition-delay:.2s;background:var(--card)">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h3 class="font-display text-lg font-semibold text-white">Professional</h3>
+                            <p class="text-sm text-muted mt-1">Most popular choice</p>
+                        </div>
+                        <span class="text-xs font-semibold px-3 py-1 rounded-full bg-accent/15 text-accent">Popular</span>
+                    </div>
+                    <div class="mb-6">
+                        <span class="font-display text-4xl font-bold text-white">$2,999</span>
+                        <span class="text-muted text-sm"> / project</span>
+                    </div>
+                    <ul class="space-y-3 mb-8 flex-1">
+                        <li class="flex items-center gap-3 text-sm text-muted"><i class="fa-solid fa-check text-accent text-xs"></i> Custom website (10+ pages)</li>
+                        <li class="flex items-center gap-3 text-sm text-muted"><i class="fa-solid fa-check text-accent text-xs"></i> Advanced SEO & analytics</li>
+                        <li class="flex items-center gap-3 text-sm text-muted"><i class="fa-solid fa-check text-accent text-xs"></i> CMS integration</li>
+                        <li class="flex items-center gap-3 text-sm text-muted"><i class="fa-solid fa-check text-accent text-xs"></i> Custom animations & 3D elements</li>
+                        <li class="flex items-center gap-3 text-sm text-muted"><i class="fa-solid fa-check text-accent text-xs"></i> E-commerce functionality</li>
+                        <li class="flex items-center gap-3 text-sm text-muted"><i class="fa-solid fa-check text-accent text-xs"></i> 90 days priority support</li>
+                        <li class="flex items-center gap-3 text-sm text-muted"><i class="fa-solid fa-check text-accent text-xs"></i> Performance optimization</li>
+                    </ul>
+                    <a href="#contact" class="btn-primary text-center w-full justify-center"><span>Get Started</span></a>
+                </div>
+                <!-- Enterprise -->
+                <div class="glass rounded-[20px] p-8 flex flex-col reveal-scale" style="transition-delay:.3s">
+                    <div class="mb-6">
+                        <h3 class="font-display text-lg font-semibold text-white">Enterprise</h3>
+                        <p class="text-sm text-muted mt-1">For large-scale solutions</p>
+                    </div>
+                    <div class="mb-6">
+                        <span class="font-display text-4xl font-bold text-white">Custom</span>
+                    </div>
+                    <ul class="space-y-3 mb-8 flex-1">
+                        <li class="flex items-center gap-3 text-sm text-muted"><i class="fa-solid fa-check text-accent2 text-xs"></i> Full-stack web + mobile app</li>
+                        <li class="flex items-center gap-3 text-sm text-muted"><i class="fa-solid fa-check text-accent2 text-xs"></i> 3D experiences & AI integration</li>
+                        <li class="flex items-center gap-3 text-sm text-muted"><i class="fa-solid fa-check text-accent2 text-xs"></i> Custom API development</li>
+                        <li class="flex items-center gap-3 text-sm text-muted"><i class="fa-solid fa-check text-accent2 text-xs"></i> Dedicated project manager</li>
+                        <li class="flex items-center gap-3 text-sm text-muted"><i class="fa-solid fa-check text-accent2 text-xs"></i> Cloud infrastructure setup</li>
+                        <li class="flex items-center gap-3 text-sm text-muted"><i class="fa-solid fa-check text-accent2 text-xs"></i> 12 months premium support</li>
+                        <li class="flex items-center gap-3 text-sm text-muted"><i class="fa-solid fa-check text-accent2 text-xs"></i> SLA & ongoing maintenance</li>
+                    </ul>
+                    <a href="#contact" class="btn-outline text-center w-full justify-center">Contact Sales</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- Testimonials Section -->
+    <section id="testimonials" class="relative py-24 md:py-32">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <span class="text-accent text-sm font-semibold tracking-widest uppercase reveal">Testimonials</span>
+                <h2 class="font-display text-3xl md:text-4xl lg:text-5xl font-bold mt-3 mb-5 reveal" style="transition-delay:.1s">
+                    What Our <span class="glow-text">Clients Say</span>
+                </h2>
+                <p class="text-muted text-lg max-w-2xl mx-auto reveal" style="transition-delay:.2s">
+                    Real feedback from businesses we have helped grow through technology.
+                </p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="testimonial-card glass rounded-2xl p-8 reveal-scale" style="transition-delay:.1s">
+                    <div class="quote-mark">"</div>
+                    <div class="flex gap-1 mb-4">
+                        <i class="fa-solid fa-star text-[#f59e0b] text-sm"></i>
+                        <i class="fa-solid fa-star text-[#f59e0b] text-sm"></i>
+                        <i class="fa-solid fa-star text-[#f59e0b] text-sm"></i>
+                        <i class="fa-solid fa-star text-[#f59e0b] text-sm"></i>
+                        <i class="fa-solid fa-star text-[#f59e0b] text-sm"></i>
+                    </div>
+                    <p class="text-muted text-sm leading-relaxed mb-6">Ram Tech Solutions completely transformed our online presence. The e-commerce platform they built increased our sales by 340% in the first quarter. Their attention to detail and technical expertise is unmatched.</p>
+                    <div class="flex items-center gap-3">
+                        <img src="https://picsum.photos/seed/client1face/80/80.jpg" alt="Priya Sharma" class="w-11 h-11 rounded-full object-cover" loading="lazy">
+                        <div>
+                            <div class="text-sm font-semibold text-white">Priya Sharma</div>
+                            <div class="text-xs text-muted">CEO, ShopEdge Retail</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card glass rounded-2xl p-8 reveal-scale" style="transition-delay:.2s">
+                    <div class="quote-mark">"</div>
+                    <div class="flex gap-1 mb-4">
+                        <i class="fa-solid fa-star text-[#f59e0b] text-sm"></i>
+                        <i class="fa-solid fa-star text-[#f59e0b] text-sm"></i>
+                        <i class="fa-solid fa-star text-[#f59e0b] text-sm"></i>
+                        <i class="fa-solid fa-star text-[#f59e0b] text-sm"></i>
+                        <i class="fa-solid fa-star text-[#f59e0b] text-sm"></i>
+                    </div>
+                    <p class="text-muted text-sm leading-relaxed mb-6">The 3D product configurator they developed for our furniture business reduced return rates by 60%. Customers can now see exactly what they are ordering. Absolutely game-changing technology.</p>
+                    <div class="flex items-center gap-3">
+                        <img src="https://picsum.photos/seed/client2face/80/80.jpg" alt="Rahul Mehta" class="w-11 h-11 rounded-full object-cover" loading="lazy">
+                        <div>
+                            <div class="text-sm font-semibold text-white">Rahul Mehta</div>
+                            <div class="text-xs text-muted">Director, LuxHome Interiors</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card glass rounded-2xl p-8 reveal-scale" style="transition-delay:.3s">
+                    <div class="quote-mark">"</div>
+                    <div class="flex gap-1 mb-4">
+                        <i class="fa-solid fa-star text-[#f59e0b] text-sm"></i>
+                        <i class="fa-solid fa-star text-[#f59e0b] text-sm"></i>
+                        <i class="fa-solid fa-star text-[#f59e0b] text-sm"></i>
+                        <i class="fa-solid fa-star text-[#f59e0b] text-sm"></i>
+                        <i class="fa-solid fa-star-half-stroke text-[#f59e0b] text-sm"></i>
+                    </div>
+                    <p class="text-muted text-sm leading-relaxed mb-6">Working with the AirBot Web Studio team was a seamless experience. They delivered our healthcare app ahead of schedule and the AI chatbot handles 80% of our patient queries automatically. Highly recommend.</p>
+                    <div class="flex items-center gap-3">
+                        <img src="https://picsum.photos/seed/client3face/80/80.jpg" alt="Dr. Anita Desai" class="w-11 h-11 rounded-full object-cover" loading="lazy">
+                        <div>
+                            <div class="text-sm font-semibold text-white">Dr. Anita Desai</div>
+                            <div class="text-xs text-muted">Founder, MedAssist Health</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- Team Section -->
+    <section id="team" class="relative py-24 md:py-32">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <span class="text-accent text-sm font-semibold tracking-widest uppercase reveal">Our Team</span>
+                <h2 class="font-display text-3xl md:text-4xl lg:text-5xl font-bold mt-3 mb-5 reveal" style="transition-delay:.1s">
+                    The People Behind <span class="glow-text">the Code</span>
+                </h2>
+                <p class="text-muted text-lg max-w-2xl mx-auto reveal" style="transition-delay:.2s">
+                    A talented team of developers, designers, and strategists united by a passion for building exceptional digital products.
+                </p>
+            </div>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="team-card glass rounded-2xl overflow-hidden reveal-scale" style="transition-delay:.1s">
+                    <div class="overflow-hidden">
+                        <img src="https://picsum.photos/seed/teamram1/400/400.jpg" alt="Ram Kumar" class="team-img w-full h-64 object-cover" loading="lazy">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-display text-lg font-semibold text-white">Ram Kumar</h3>
+                        <p class="text-sm text-accent mt-1">Founder & CEO</p>
+                        <p class="text-xs text-muted mt-3 leading-relaxed">Full-stack visionary with 8+ years in digital product development and business strategy.</p>
+                        <div class="team-social flex gap-3 mt-4">
+                            <a href="#" class="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-muted hover:text-accent hover:bg-accent/10 transition-all text-sm" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+                            <a href="#" class="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-muted hover:text-accent hover:bg-accent/10 transition-all text-sm" aria-label="Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+                            <a href="#" class="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-muted hover:text-accent hover:bg-accent/10 transition-all text-sm" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="team-card glass rounded-2xl overflow-hidden reveal-scale" style="transition-delay:.2s">
+                    <div class="overflow-hidden">
+                        <img src="https://picsum.photos/seed/teamram2/400/400.jpg" alt="Sneha Patel" class="team-img w-full h-64 object-cover" loading="lazy">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-display text-lg font-semibold text-white">Sneha Patel</h3>
+                        <p class="text-sm text-accent2 mt-1">CTO & Lead Developer</p>
+                        <p class="text-xs text-muted mt-3 leading-relaxed">Architect of scalable systems, specializing in cloud-native applications and microservices.</p>
+                        <div class="team-social flex gap-3 mt-4">
+                            <a href="#" class="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-muted hover:text-accent2 hover:bg-accent2/10 transition-all text-sm" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+                            <a href="#" class="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-muted hover:text-accent2 hover:bg-accent2/10 transition-all text-sm" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="team-card glass rounded-2xl overflow-hidden reveal-scale" style="transition-delay:.3s">
+                    <div class="overflow-hidden">
+                        <img src="https://picsum.photos/seed/teamram3/400/400.jpg" alt="Arjun Singh" class="team-img w-full h-64 object-cover" loading="lazy">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-display text-lg font-semibold text-white">Arjun Singh</h3>
+                        <p class="text-sm text-warn mt-1">3D Artist & Designer</p>
+                        <p class="text-xs text-muted mt-3 leading-relaxed">Creates stunning 3D visualizations, immersive environments, and interactive WebGL experiences.</p>
+                        <div class="team-social flex gap-3 mt-4">
+                            <a href="#" class="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-muted hover:text-warn hover:bg-warn/10 transition-all text-sm" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+                            <a href="#" class="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-muted hover:text-warn hover:bg-warn/10 transition-all text-sm" aria-label="Behance"><i class="fa-brands fa-behance"></i></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="team-card glass rounded-2xl overflow-hidden reveal-scale" style="transition-delay:.4s">
+                    <div class="overflow-hidden">
+                        <img src="https://picsum.photos/seed/teamram4/400/400.jpg" alt="Kavita Reddy" class="team-img w-full h-64 object-cover" loading="lazy">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-display text-lg font-semibold text-white">Kavita Reddy</h3>
+                        <p class="text-sm text-[#ec4899] mt-1">UI/UX Lead & AI Specialist</p>
+                        <p class="text-xs text-muted mt-3 leading-relaxed">Bridges design thinking with machine learning to create intelligent, user-centered products.</p>
+                        <div class="team-social flex gap-3 mt-4">
+                            <a href="#" class="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-muted hover:text-[#ec4899] hover:bg-[#ec4899]/10 transition-all text-sm" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+                            <a href="#" class="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-muted hover:text-[#ec4899] hover:bg-[#ec4899]/10 transition-all text-sm" aria-label="Dribbble"><i class="fa-brands fa-dribbble"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- Contact Section -->
+    <section id="contact" class="relative py-24 md:py-32 overflow-hidden">
+        <div class="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full bg-accent/[.02] blur-[100px] pointer-events-none"></div>
+        <div class="max-w-7xl mx-auto px-6 relative">
+            <div class="text-center mb-16">
+                <span class="text-accent text-sm font-semibold tracking-widest uppercase reveal">Contact Us</span>
+                <h2 class="font-display text-3xl md:text-4xl lg:text-5xl font-bold mt-3 mb-5 reveal" style="transition-delay:.1s">
+                    Let's Build Something <span class="glow-text">Amazing</span>
+                </h2>
+                <p class="text-muted text-lg max-w-2xl mx-auto reveal" style="transition-delay:.2s">
+                    Ready to start your project? Drop us a message and our team will get back to you within 24 hours.
+                </p>
+            </div>
+            <div class="grid lg:grid-cols-5 gap-10 max-w-6xl mx-auto">
+                <!-- Form -->
+                <div class="lg:col-span-3 reveal-left">
+                    <form id="contactForm" class="space-y-5" novalidate>
+                        <div class="grid sm:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-sm font-medium text-muted mb-2" for="name">Full Name</label>
+                                <input type="text" id="name" class="form-input" placeholder="John Doe" required>
+                                <p class="text-xs text-red-400 mt-1 hidden" id="nameError">Please enter your name</p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-muted mb-2" for="email">Email Address</label>
+                                <input type="email" id="email" class="form-input" placeholder="john@example.com" required>
+                                <p class="text-xs text-red-400 mt-1 hidden" id="emailError">Please enter a valid email</p>
+                            </div>
+                        </div>
+                        <div class="grid sm:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-sm font-medium text-muted mb-2" for="phone">Phone Number</label>
+                                <input type="tel" id="phone" class="form-input" placeholder="+91 98765 43210">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-muted mb-2" for="service">Service Needed</label>
+                                <select id="service" class="form-input" style="appearance:none;background-image:url('data:image/svg+xml;utf8,<svg fill=\'%237b7b9e\' viewBox=\'0 0 24 24\' xmlns=\'http://www.w3.org/2000/svg\'><path d=\'M7 10l5 5 5-5z\'/></svg>');background-repeat:no-repeat;background-position:right 14px center;background-size:20px">
+                                    <option value="">Select a service</option>
+                                    <option value="web">Web Development</option>
+                                    <option value="app">App Development</option>
+                                    <option value="3d">3D Modeling</option>
+                                    <option value="ai">AI Solutions</option>
+                                    <option value="uiux">UI/UX Design</option>
+                                    <option value="marketing">Digital Marketing</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-muted mb-2" for="message">Project Details</label>
+                            <textarea id="message" rows="5" class="form-input resize-none" placeholder="Tell us about your project, goals, and timeline..." required></textarea>
+                            <p class="text-xs text-red-400 mt-1 hidden" id="messageError">Please describe your project</p>
+                        </div>
+                        <button type="submit" class="btn-primary w-full justify-center text-base py-4">
+                            <span>Send Message</span> <i class="fa-solid fa-paper-plane text-sm"></i>
+                        </button>
+                    </form>
+                </div>
+                <!-- Info -->
+                <div class="lg:col-span-2 reveal-right">
+                    <div class="space-y-6">
+                        <div class="glass rounded-2xl p-6">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center flex-shrink-0">
+                                    <i class="fa-solid fa-location-dot text-accent"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-display font-semibold text-white mb-1">Office Location</h4>
+                                    <p class="text-sm text-muted leading-relaxed">123 Tech Park, Sector 62<br>Noida, Uttar Pradesh 201309, India</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="glass rounded-2xl p-6">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-accent2/10 flex items-center justify-center flex-shrink-0">
+                                    <i class="fa-solid fa-envelope text-accent2"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-display font-semibold text-white mb-1">Email Us</h4>
+                                    <p class="text-sm text-muted">hello@ramtechsolutions.com</p>
+                                    <p class="text-sm text-muted">projects@airbotwebstudio.com</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="glass rounded-2xl p-6">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-warn/10 flex items-center justify-center flex-shrink-0">
+                                    <i class="fa-solid fa-phone text-warn"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-display font-semibold text-white mb-1">Call Us</h4>
+                                    <p class="text-sm text-muted">+91 98765 43210</p>
+                                    <p class="text-sm text-muted">Mon - Sat, 10 AM - 7 PM IST</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="glass rounded-2xl p-6">
+                            <h4 class="font-display font-semibold text-white mb-3">Follow Us</h4>
+                            <div class="flex gap-3">
+                                <a href="#" class="w-11 h-11 rounded-xl bg-white/5 flex items-center justify-center text-muted hover:text-accent hover:bg-accent/10 transition-all" aria-label="Instagram"><i class="fa-brands fa-instagram text-lg"></i></a>
+                                <a href="#" class="w-11 h-11 rounded-xl bg-white/5 flex items-center justify-center text-muted hover:text-accent hover:bg-accent/10 transition-all" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in text-lg"></i></a>
+                                <a href="#" class="w-11 h-11 rounded-xl bg-white/5 flex items-center justify-center text-muted hover:text-accent hover:bg-accent/10 transition-all" aria-label="Twitter"><i class="fa-brands fa-x-twitter text-lg"></i></a>
+                                <a href="#" class="w-11 h-11 rounded-xl bg-white/5 flex items-center justify-center text-muted hover:text-accent hover:bg-accent/10 transition-all" aria-label="YouTube"><i class="fa-brands fa-youtube text-lg"></i></a>
+                                <a href="#" class="w-11 h-11 rounded-xl bg-white/5 flex items-center justify-center text-muted hover:text-accent hover:bg-accent/10 transition-all" aria-label="GitHub"><i class="fa-brands fa-github text-lg"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-border bg-secondary/50">
+        <div class="max-w-7xl mx-auto px-6 py-16">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-10">
+                <!-- Brand -->
+                <div>
+                    <div class="flex items-center gap-3 mb-5">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-accent to-accent2 flex items-center justify-center">
+                            <span class="font-display font-bold text-primary text-lg">R</span>
+                        </div>
+                        <div>
+                            <span class="font-display font-bold text-lg leading-none text-white">Ram Tech</span>
+                            <span class="block text-[10px] text-muted tracking-[.2em] uppercase">Solutions</span>
+                        </div>
+                    </div>
+                    <p class="text-sm text-muted leading-relaxed mb-5">Building websites, Android apps, and 3D digital experiences that drive business growth and innovation.</p>
+                    <div class="flex gap-3">
+                        <a href="#" class="w-9 h-9 rounded-lg bg-white/5 flex items-center justify-center text-muted hover:text-accent hover:bg-accent/10 transition-all text-sm" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#" class="w-9 h-9 rounded-lg bg-white/5 flex items-center justify-center text-muted hover:text-accent hover:bg-accent/10 transition-all text-sm" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+                        <a href="#" class="w-9 h-9 rounded-lg bg-white/5 flex items-center justify-center text-muted hover:text-accent hover:bg-accent/10 transition-all text-sm" aria-label="Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+                        <a href="#" class="w-9 h-9 rounded-lg bg-white/5 flex items-center justify-center text-muted hover:text-accent hover:bg-accent/10 transition-all text-sm" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                    </div>
+                </div>
+                <!-- Quick Links -->
+                <div>
+                    <h4 class="font-display font-semibold text-white mb-5">Quick Links</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#about" class="text-sm text-muted hover:text-accent transition-colors">About Us</a></li>
+                        <li><a href="#services" class="text-sm text-muted hover:text-accent transition-colors">Services</a></li>
+                        <li><a href="#portfolio" class="text-sm text-muted hover:text-accent transition-colors">Portfolio</a></li>
+                        <li><a href="#pricing" class="text-sm text-muted hover:text-accent transition-colors">Pricing</a></li>
+                        <li><a href="#team" class="text-sm text-muted hover:text-accent transition-colors">Our Team</a></li>
+                        <li><a href="#contact" class="text-sm text-muted hover:text-accent transition-colors">Contact</a></li>
+                    </ul>
+                </div>
+                <!-- Services -->
+                <div>
+                    <h4 class="font-display font-semibold text-white mb-5">Services</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#services" class="text-sm text-muted hover:text-accent transition-colors">Web Development</a></li>
+                        <li><a href="#services" class="text-sm text-muted hover:text-accent transition-colors">App Development</a></li>
+                        <li><a href="#services" class="text-sm text-muted hover:text-accent transition-colors">3D Modeling</a></li>
+                        <li><a href="#services" class="text-sm text-muted hover:text-accent transition-colors">AI Solutions</a></li>
+                        <li><a href="#services" class="text-sm text-muted hover:text-accent transition-colors">UI/UX Design</a></li>
+                        <li><a href="#services" class="text-sm text-muted hover:text-accent transition-colors">Digital Marketing</a></li>
+                    </ul>
+                </div>
+                <!-- Newsletter -->
+                <div>
+                    <h4 class="font-display font-semibold text-white mb-5">Stay Updated</h4>
+                    <p class="text-sm text-muted mb-4">Subscribe to our newsletter for the latest updates, tech insights, and offers.</p>
+                    <form id="newsletterForm" class="flex gap-2" novalidate>
+                        <input type="email" id="newsletterEmail" class="form-input flex-1 text-sm py-3" placeholder="Your email" required>
+                        <button type="submit" class="btn-primary py-3 px-4 flex-shrink-0"><i class="fa-solid fa-arrow-right text-sm"></i></button>
+                    </form>
+                </div>
+            </div>
+            <div class="divider mt-12 mb-8"></div>
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p class="text-sm text-muted">&copy; 2024 Ram Tech Solutions — AirBot Web Studio. All rights reserved.</p>
+                <div class="flex gap-6">
+                    <a href="#" class="text-xs text-muted hover:text-accent transition-colors">Privacy Policy</a>
+                    <a href="#" class="text-xs text-muted hover:text-accent transition-colors">Terms of Service</a>
+                    <a href="#" class="text-xs text-muted hover:text-accent transition-colors">Sitemap</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- WhatsApp Button -->
+    <a href="https://wa.me/919876543210?text=Hello%20Ram%20Tech%20Solutions%2C%20I%27m%20interested%20in%20your%20services." class="whatsapp-btn" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp">
+        <i class="fa-brands fa-whatsapp"></i>
+    </a>
+
+    <!-- Back to Top -->
+    <button class="back-top" id="backTop" aria-label="Back to top">
+        <i class="fa-solid fa-arrow-up"></i>
+    </button>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Three.js -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+
+        /* ===== Three.js Hero Scene ===== */
+        const canvas = document.getElementById('hero-canvas');
+        const heroSection = document.getElementById('hero');
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(60, heroSection.clientWidth / heroSection.clientHeight, 0.1, 1000);
+        camera.position.set(0, 0, 5);
+
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setSize(heroSection.clientWidth, heroSection.clientHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        /* Main icosahedron wireframe */
+        const icoRadius = Math.max(0.001, 2.2);
+        const icoGeo = new THREE.IcosahedronGeometry(icoRadius, 1);
+        const icoMat = new THREE.MeshBasicMaterial({ color: 0x00e5ff, wireframe: true, transparent: true, opacity: 0.2 });
+        const ico = new THREE.Mesh(icoGeo, icoMat);
+        scene.add(ico);
+
+        /* Inner icosahedron */
+        const innerRadius = Math.max(0.001, 1.4);
+        const innerGeo = new THREE.IcosahedronGeometry(innerRadius, 0);
+        const innerMat = new THREE.MeshBasicMaterial({ color: 0x00ff9d, wireframe: true, transparent: true, opacity: 0.12 });
+        const innerIco = new THREE.Mesh(innerGeo, innerMat);
+        scene.add(innerIco);
+
+        /* Floating smaller geometries */
+        const smallShapes = [];
+        const shapeConfigs = [
+            { geo: new THREE.OctahedronGeometry(Math.max(0.001, 0.15), 0), color: 0x00e5ff, pos: [3, 1.5, -1] },
+            { geo: new THREE.TetrahedronGeometry(Math.max(0.001, 0.12), 0), color: 0x00ff9d, pos: [-3, -1, -2] },
+            { geo: new THREE.OctahedronGeometry(Math.max(0.001, 0.1), 0), color: 0xff6b35, pos: [2, -2, -1.5] },
+            { geo: new THREE.TetrahedronGeometry(Math.max(0.001, 0.18), 0), color: 0x00e5ff, pos: [-2.5, 2, -1] },
+            { geo: new THREE.IcosahedronGeometry(Math.max(0.001, 0.08), 0), color: 0x00ff9d, pos: [3.5, -0.5, -2] },
+            { geo: new THREE.OctahedronGeometry(Math.max(0.001, 0.14), 0), color: 0xff6b35, pos: [-1.5, -2.5, -1.5] },
+        ];
+        shapeConfigs.forEach(cfg => {
+            const mat = new THREE.MeshBasicMaterial({ color: cfg.color, wireframe: true, transparent: true, opacity: 0.35 });
+            const mesh = new THREE.Mesh(cfg.geo, mat);
+            mesh.position.set(cfg.pos[0], cfg.pos[1], cfg.pos[2]);
+            mesh.userData = {
+                basePos: [...cfg.pos],
+                speed: 0.3 + Math.random() * 0.5,
+                offset: Math.random() * Math.PI * 2
+            };
+            scene.add(mesh);
+            smallShapes.push(mesh);
+        });
+
+        /* Particles */
+        const particleCount = 1200;
+        const pPositions = new Float32Array(particleCount * 3);
+        const pColors = new Float32Array(particleCount * 3);
+        const accentColor = new THREE.Color(0x00e5ff);
+        const accent2Color = new THREE.Color(0x00ff9d);
+        for (let i = 0; i < particleCount; i++) {
+            pPositions[i * 3] = (Math.random() - 0.5) * 20;
+            pPositions[i * 3 + 1] = (Math.random() - 0.5) * 20;
+            pPositions[i * 3 + 2] = (Math.random() - 0.5) * 20;
+            const c = Math.random() > 0.5 ? accentColor : accent2Color;
+            pColors[i * 3] = c.r;
+            pColors[i * 3 + 1] = c.g;
+            pColors[i * 3 + 2] = c.b;
+        }
+        const pGeo = new THREE.BufferGeometry();
+        pGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+        pGeo.setAttribute('color', new THREE.BufferAttribute(pColors, 3));
+        const pMat = new THREE.PointsMaterial({ size: 0.025, transparent: true, opacity: 0.6, vertexColors: true });
+        const particles = new THREE.Points(pGeo, pMat);
+        scene.add(particles);
+
+        /* Ring around icosahedron */
+        const torusRadius = Math.max(0.001, 3);
+        const tubeRadius = Math.max(0.001, 0.008);
+        const torusGeo = new THREE.TorusGeometry(torusRadius, tubeRadius, 16, 100);
+        const torusMat = new THREE.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.15 });
+        const torus = new THREE.Mesh(torusGeo, torusMat);
+        torus.rotation.x = Math.PI * 0.5;
+        scene.add(torus);
+
+        const torus2Geo = new THREE.TorusGeometry(Math.max(0.001, 3.3), Math.max(0.001, 0.006), 16, 100);
+        const torus2Mat = new THREE.MeshBasicMaterial({ color: 0x00ff9d, transparent: true, opacity: 0.08 });
+        const torus2 = new THREE.Mesh(torus2Geo, torus2Mat);
+        torus2.rotation.x = Math.PI * 0.4;
+        torus2.rotation.z = Math.PI * 0.3;
+        scene.add(torus2);
+
+        /* Mouse tracking */
+        let mouseX = 0, mouseY = 0;
+        document.addEventListener('mousemove', e => {
+            mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+            mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+        });
+
+        /* Animation */
+        const clock = new THREE.Clock();
+        function animate() {
+            requestAnimationFrame(animate);
+            const t = clock.getElapsedTime();
+
+            ico.rotation.x = t * 0.15;
+            ico.rotation.y = t * 0.2;
+
+            innerIco.rotation.x = -t * 0.2;
+            innerIco.rotation.z = t * 0.15;
+
+            torus.rotation.z = t * 0.1;
+            torus2.rotation.y = t * 0.08;
+
+            smallShapes.forEach(s => {
+                const { basePos, speed, offset } = s.userData;
+                s.position.y = basePos[1] + Math.sin(t * speed + offset) * 0.3;
+                s.rotation.x = t * 0.5;
+                s.rotation.y = t * 0.3;
+            });
+
+            particles.rotation.y = t * 0.02;
+            particles.rotation.x = Math.sin(t * 0.01) * 0.1;
+
+            /* Smooth camera follow mouse */
+            camera.position.x += (mouseX * 0.6 - camera.position.x) * 0.04;
+            camera.position.y += (-mouseY * 0.4 - camera.position.y) * 0.04;
+            camera.lookAt(0, 0, 0);
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        /* Resize */
+        window.addEventListener('resize', () => {
+            const w = heroSection.clientWidth;
+            const h = heroSection.clientHeight;
+            camera.aspect = w / Math.max(1, h);
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h);
+        });
+    </script>
+
+    <script>
+        /* ===== Non-Three.js Logic ===== */
+
+        /* Loader */
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loader').classList.add('hidden');
+                /* Trigger hero reveals */
+                document.querySelectorAll('#hero .reveal').forEach(el => el.classList.add('active'));
+            }, 800);
+        });
+
+        /* Cursor glow */
+        const cursorGlow = document.getElementById('cursorGlow');
+        document.addEventListener('mousemove', e => {
+            cursorGlow.style.left = e.clientX + 'px';
+            cursorGlow.style.top = e.clientY + 'px';
+        });
+
+        /* Scroll reveal with IntersectionObserver */
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+        document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale').forEach(el => {
+            /* Skip hero reveals — those trigger on load */
+            if (!el.closest('#hero')) {
+                revealObserver.observe(el);
+            }
+        });
+
+        /* Navbar scroll behavior */
+        const navbar = document.getElementById('navbar');
+        let lastScroll = 0;
+        window.addEventListener('scroll', () => {
+            const currentScroll = window.scrollY;
+            if (currentScroll > 80) {
+                navbar.classList.add('glass');
+                navbar.style.padding = '0';
+            } else {
+                navbar.classList.remove('glass');
+                navbar.style.padding = '';
+            }
+            lastScroll = currentScroll;
+        });
+
+        /* Active nav link */
+        const sections = document.querySelectorAll('section[id]');
+        const navLinks = document.querySelectorAll('.nav-link');
+        const sectionObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const id = entry.target.id;
+                    navLinks.forEach(link => {
+                        link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+                    });
+                }
+            });
+        }, { threshold: 0.3, rootMargin: '-80px 0px -50% 0px' });
+        sections.forEach(s => sectionObserver.observe(s));
+
+        /* Mobile menu */
+        const menuBtn = document.getElementById('menuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const bar1 = document.getElementById('bar1');
+        const bar2 = document.getElementById('bar2');
+        const bar3 = document.getElementById('bar3');
+        let menuOpen = false;
+
+        menuBtn.addEventListener('click', () => {
+            menuOpen = !menuOpen;
+            mobileMenu.classList.toggle('open', menuOpen);
+            document.body.style.overflow = menuOpen ? 'hidden' : '';
+            if (menuOpen) {
+                bar1.style.transform = 'rotate(45deg) translate(4px, 4px)';
+                bar2.style.opacity = '0';
+                bar3.style.transform = 'rotate(-45deg) translate(4px, -4px)';
+                bar3.style.width = '24px';
+            } else {
+                bar1.style.transform = '';
+                bar2.style.opacity = '1';
+                bar3.style.transform = '';
+                bar3.style.width = '';
+            }
+        });
+
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => {
+                menuOpen = false;
+                mobileMenu.classList.remove('open');
+                document.body.style.overflow = '';
+                bar1.style.transform = '';
+                bar2.style.opacity = '1';
+                bar3.style.transform = '';
+                bar3.style.width = '';
+            });
+        });
+
+        /* Counter animation */
+        const counters = document.querySelectorAll('.counter');
+        const counterObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && !entry.target.dataset.counted) {
+                    entry.target.dataset.counted = 'true';
+                    const target = parseInt(entry.target.dataset.target);
+                    const duration = 2000;
+                    const start = performance.now();
+                    function update(now) {
+                        const elapsed = now - start;
+                        const progress = Math.min(elapsed / duration, 1);
+                        /* Ease out cubic */
+                        const eased = 1 - Math.pow(1 - progress, 3);
+                        entry.target.textContent = Math.round(target * eased) + '+';
+                        if (progress < 1) requestAnimationFrame(update);
+                    }
+                    requestAnimationFrame(update);
+                }
+            });
+        }, { threshold: 0.5 });
+        counters.forEach(c => counterObserver.observe(c));
+
+        /* Typing effect */
+        const typingPhrases = [
+            'Websites that convert visitors into customers.',
+            'Android Apps that users love to open daily.',
+            '3D Experiences that leave audiences speechless.',
+            'AI Tools that automate and accelerate growth.',
+            'Digital Solutions built for scale and impact.'
+        ];
+        const typingEl = document.getElementById('typingText');
+        let phraseIdx = 0, charIdx = 0, isDeleting = false;
+
+        function typeEffect() {
+            const current = typingPhrases[phraseIdx];
+            if (isDeleting) {
+                typingEl.textContent = current.substring(0, charIdx - 1);
+                charIdx--;
+            } else {
+                typingEl.textContent = current.substring(0, charIdx + 1);
+                charIdx++;
+            }
+
+            let delay = isDeleting ? 30 : 60;
+
+            if (!isDeleting && charIdx === current.length) {
+                delay = 2000;
+                isDeleting = true;
+            } else if (isDeleting && charIdx === 0) {
+                isDeleting = false;
+                phraseIdx = (phraseIdx + 1) % typingPhrases.length;
+                delay = 400;
+            }
+
+            setTimeout(typeEffect, delay);
+        }
+        setTimeout(typeEffect, 1200);
+
+        /* 3D Card Tilt Effect */
+        document.querySelectorAll('[data-tilt]').forEach(card => {
+            card.addEventListener('mousemove', e => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = ((y - centerY) / centerY) * -8;
+                const rotateY = ((x - centerX) / centerX) * 8;
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02,1.02,1.02)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale3d(1,1,1)';
+            });
+        });
+
+        /* Portfolio filter */
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const portfolioItems = document.querySelectorAll('#portfolioGrid .portfolio-card');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => {
+                    b.classList.remove('active');
+                    b.style.background = '';
+                    b.style.borderColor = '';
+                    b.style.color = '';
+                });
+                btn.classList.add('active');
+                btn.style.background = 'rgba(0,229,255,0.1)';
+                btn.style.borderColor = 'var(--accent)';
+                btn.style.color = 'var(--accent)';
+
+                const filter = btn.dataset.filter;
+                portfolioItems.forEach(item => {
+                    if (filter === 'all' || item.dataset.category === filter) {
+                        item.style.display = '';
+                        item.style.opacity = '0';
+                        item.style.transform = 'scale(0.9)';
+                        setTimeout(() => {
+                            item.style.opacity = '1';
+                            item.style.transform = 'scale(1)';
+                            item.style.transition = 'all 0.4s cubic-bezier(.22,1,.36,1)';
+                        }, 50);
+                    } else {
+                        item.style.opacity = '0';
+                        item.style.transform = 'scale(0.9)';
+                        setTimeout(() => { item.style.display = 'none'; }, 400);
+                    }
+                });
+            });
+        });
+        /* Set initial active filter style */
+        const activeFilter = document.querySelector('.filter-btn.active');
+        if (activeFilter) {
+            activeFilter.style.background = 'rgba(0,229,255,0.1)';
+            activeFilter.style.borderColor = 'var(--accent)';
+            activeFilter.style.color = 'var(--accent)';
+        }
+
+        /* Toast notification */
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast toast-' + type + ' show';
+            setTimeout(() => { toast.classList.remove('show'); }, 4000);
+        }
+
+        /* Contact form */
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            let valid = true;
+
+            const name = document.getElementById('name');
+            const email = document.getElementById('email');
+            const message = document.getElementById('message');
+            const nameErr = document.getElementById('nameError');
+            const emailErr = document.getElementById('emailError');
+            const msgErr = document.getElementById('messageError');
+
+            /* Reset errors */
+            nameErr.classList.add('hidden');
+            emailErr.classList.add('hidden');
+            msgErr.classList.add('hidden');
+            name.style.borderColor = '';
+            email.style.borderColor = '';
+            message.style.borderColor = '';
+
+            if (!name.value.trim()) {
+                nameErr.classList.remove('hidden');
+                name.style.borderColor = '#ff4d4d';
+                valid = false;
+            }
+            if (!email.value.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) {
+                emailErr.classList.remove('hidden');
+                email.style.borderColor = '#ff4d4d';
+                valid = false;
+            }
+            if (!message.value.trim()) {
+                msgErr.classList.remove('hidden');
+                message.style.borderColor = '#ff4d4d';
+                valid = false;
+            }
+
+            if (valid) {
+                showToast('Message sent successfully! We will contact you soon.', 'success');
+                this.reset();
+            } else {
+                showToast('Please fill in all required fields correctly.', 'error');
+            }
+        });
+
+        /* Newsletter form */
+        document.getElementById('newsletterForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('newsletterEmail');
+            if (email.value.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) {
+                showToast('Subscribed successfully! Welcome aboard.', 'success');
+                email.value = '';
+            } else {
+                showToast('Please enter a valid email address.', 'error');
+            }
+        });
+
+        /* Back to top */
+        const backTop = document.getElementById('backTop');
+        window.addEventListener('scroll', () => {
+            backTop.classList.toggle('visible', window.scrollY > 600);
+        });
+        backTop.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>
